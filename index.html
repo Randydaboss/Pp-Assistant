@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>PrizePicks Ticket Builder V2 - Randy The Boss</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0;
+      padding: 1rem;
+      background: #0f172a;
+      color: #e5e7eb;
+    }
+    h1, h2, h3 {
+      margin: 0.5rem 0;
+    }
+    .card {
+      background: #020617;
+      border-radius: 12px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+      border: 1px solid #1f2937;
+    }
+    label {
+      display: block;
+      margin-top: 0.5rem;
+      font-size: 0.85rem;
+      color: #9ca3af;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 0.4rem 0.5rem;
+      margin-top: 0.15rem;
+      border-radius: 8px;
+      border: 1px solid #374151;
+      background: #020617;
+      color: #e5e7eb;
+      font-size: 0.9rem;
+      box-sizing: border-box;
+    }
+    textarea {
+      min-height: 60px;
+      resize: vertical;
+    }
+    button {
+      margin-top: 0.75rem;
+      padding: 0.5rem 0.9rem;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      background: #22c55e;
+      color: #022c22;
+    }
+    button.secondary {
+      background: #0ea5e9;
+      color: #0b1120;
+    }
+    button.danger {
+      background: #ef4444;
+      color: #111827;
+    }
+    button.demon {
+      background: #a855f7;
+      color: #f9fafb;
+    }
+    .pill {
+      display: inline-block;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      margin-right: 0.25rem;
+    }
+    .pill-core { background: #22c55e33; color: #4ade80; border: 1px solid #22c55e55; }
+    .pill-swing { background: #eab30833; color: #facc15; border: 1px solid #eab30855; }
+    .pill-pass  { background: #6b728033; color: #9ca3af; border: 1px solid #6b728055; }
+    .pill-highvar { background: #f9731633; color: #fdba74; border: 1px solid #f9731655; }
+    .pill-stable  { background: #22c55e22; color: #bbf7d0; border: 1px solid #22c55e44; }
+
+    .players-list {
+      max-height: 260px;
+      overflow-y: auto;
+      margin-top: 0.5rem;
+      border-top: 1px solid #1f2937;
+      padding-top: 0.5rem;
+    }
+    .player-item {
+      border-bottom: 1px dashed #1f2937;
+      padding: 0.5rem 0;
+      font-size: 0.85rem;
+    }
+    .player-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .player-name {
+      font-weight: 600;
+    }
+    .small {
+      font-size: 0.75rem;
+      color: #9ca3af;
+    }
+    .row {
+      display: flex;
+      gap: 0.5rem;
+    }
+    .row > div {
+      flex: 1;
+    }
+    @media (max-width: 640px) {
+      .row {
+        flex-direction: column;
+      }
+    }
+    .slip {
+      border-radius: 10px;
+      padding: 0.5rem 0.75rem;
+      margin-top: 0.5rem;
+      font-size: 0.85rem;
+      background: #020617;
+      border: 1px solid #1f2937;
+    }
+    .badge {
+      font-size: 0.7rem;
+      padding: 0.1rem 0.45rem;
+      border-radius: 999px;
+      border: 1px solid #4b5563;
+      color: #9ca3af;
+      margin-left: 0.25rem;
+    }
+    .section-title {
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #9ca3af;
+      margin-bottom: 0.25rem;
+    }
+    .screenshot-preview {
+      margin-top: 0.5rem;
+      max-height: 200px;
+      overflow: hidden;
+      border-radius: 10px;
+      border: 1px solid #1f2937;
+    }
+    .screenshot-preview img {
+      width: 100%;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>PrizePicks Ticket Builder V2</h1>
+  <p class="small">
+    Built for Randy The Boss – upload screenshots, organize leans, build sharp slips & demon slips.
+    This is a tool, not a guarantee. Always bet responsibly.
+  </p>
+
+  <!-- Screenshot upload card -->
+  <div class="card">
+    <h2>1. Upload PrizePicks Screenshot</h2>
+    <p class="small">
+      Upload a clean screenshot of your PrizePicks board. The app will try to extract props and add them to your player pool.
+      (In this demo, we simulate the extraction – in a real build, you’d plug in OCR / AI here.)
+    </p>
+    <input id="screenshotInput" type="file" accept="image/*" onchange="handleScreenshotUpload(event)">
+    <div id="screenshotPreview" class="screenshot-preview" style="display:none;"></div>
+    <div id="screenshotStatus" class="small" style="margin-top:0.5rem;"></div>
+  </div>
+
+  <!-- Manual player entry card -->
+  <div class="card">
+    <h2>2. Add / Edit Props Manually</h2>
+    <div class="row">
+      <div>
+        <label>Player Name</label>
+        <input id="playerName" placeholder="Josh Allen">
+      </div>
+      <div>
+        <label>Stat Type</label>
+        <input id="statType" placeholder="Passing Yards, Receptions, etc.">
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <label>PrizePicks Line</label>
+        <input id="line" type="number" step="0.1" placeholder="e.g. 265.5">
+      </div>
+      <div>
+        <label>Your Lean</label>
+        <select id="lean">
+          <option value="over">Over</option>
+          <option value="under">Under</option>
+          <option value="neutral">No strong lean</option>
+        </select>
+      </div>
+      <div>
+        <label>Confidence (1-10)</label>
+        <input id="confidence" type="number" min="1" max="10" value="7">
+      </div>
+    </div>
+
+    <label>Risk / Variance Notes</label>
+    <textarea id="notes" placeholder="Usage, matchup, game script, boom/bust, injuries, etc."></textarea>
+
+    <button onclick="addPlayer()">Add to Pool</button>
+    <button class="danger" onclick="clearPlayers()">Clear Pool</button>
+  </div>
+
+  <!-- Bankroll & slip settings -->
+  <div class="card">
+    <h2>3. Slip Settings</h2>
+    <div class="row">
+      <div>
+        <label>Bankroll (optional)</label>
+        <input id="bankroll" type="number" placeholder="e.g. 500">
+      </div>
+      <div>
+        <label>Risk per Slip (% of roll)</label>
+        <input id="riskPct" type="number" min="0.1" max="5" step="0.1" value="1">
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <label>Slip Type (for Sharp Slip)</label>
+        <select id="slipType">
+          <option value="power">Power</option>
+          <option value="flex">Flex</option>
+        </select>
+      </div>
+      <div>
+        <label># of Legs (for Sharp Slip)</label>
+        <select id="numLegs">
+          <option value="3">3-pick</option>
+          <option value="4" selected>4-pick</option>
+          <option value="5">5-pick</option>
+          <option value="6">6-pick</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="secondary" onclick="buildSharpSlip()">Build Sharp Slip</button>
+    <button class="demon" onclick="buildDemonSlip()">Build Demon Slip 💀</button>
+
+    <div id="bankrollOutput" class="small" style="margin-top:0.5rem;"></div>
+  </div>
+
+  <!-- Player pool -->
+  <div class="card">
+    <div class="section-title">Player Pool</div>
+    <div id="playersList" class="players-list small">
+      <p class="small">No players added yet. Upload a screenshot or add props manually.</p>
+    </div>
+  </div>
+
+  <!-- Suggested slips -->
+  <div class="card">
+    <div class="section-title">Suggested Slip (Sharp Mindset)</div>
+    <div id="slipOutput" class="small">
+      <p class="small">Use the buttons above to build a structured ticket.</p>
+    </div>
+  </div>
+
+  <script>
+    let players = [];
+
+    // --- Utils: categorize props by confidence + notes ---
+    function categorizePlayer(confidence, notes) {
+      const c = Number(confidence);
+      let tier = "pass";
+      if (c >= 8) tier = "core";
+      else if (c >= 5) tier = "swing";
+
+      const n = (notes || "").toLowerCase();
+      let variance = "stable";
+      const highVarKeywords = [
+        "boom", "bust", "deep", "big play", "volatile",
+        "limited snaps", "snap count", "injury", "hamstring",
+        "questionable", "blowout", "low minutes"
+      ];
+      if (highVarKeywords.some(k => n.includes(k))) {
+        variance = "high";
+      }
+
+      return { tier, variance };
+    }
+
+    // --- Screenshot upload handler ---
+    function handleScreenshotUpload(event) {
+      const file = event.target.files[0];
+      const statusEl = document.getElementById("screenshotStatus");
+      const previewEl = document.getElementById("screenshotPreview");
+
+      if (!file) {
+        statusEl.textContent = "No file selected.";
+        previewEl.style.display = "none";
+        previewEl.innerHTML = "";
+        return;
+      }
+
+      // Preview image
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        previewEl.style.display = "block";
+        previewEl.innerHTML = `<img src="${e.target.result}" alt="Screenshot preview">`;
+      };
+      reader.readAsDataURL(file);
+
+      statusEl.textContent = "Analyzing screenshot (demo mode)...";
+
+      // In a real app, send `file` to backend or use OCR (Tesseract.js, etc.)
+      // Here we simulate detection with placeholder props.
+      setTimeout(() => {
+        const extracted = fakeExtractPropsFromImage();
+        extracted.forEach(p => players.push(p));
+        renderPlayers();
+        statusEl.textContent = `Found ${extracted.length} props from screenshot (demo data). Review & edit confidence before building slips.`;
+      }, 800);
+    }
+
+    // Demo function: simulate props extracted from screenshot
+    function fakeExtractPropsFromImage() {
+      // You’d replace this with real OCR & parsing of the screenshot text.
+      return [
+        {
+          name: "Josh Allen",
+          statType: "Passing Yards",
+          line: 265.5,
+          lean: "over",
+          confidence: 8,
+          notes: "High volume, potential shootout. Some weather risk.",
+          ...categorizePlayer(8, "High volume, potential shootout. Some weather risk."),
+          source: "screenshot"
+        },
+        {
+          name: "Stefon Diggs",
+          statType: "Receptions",
+          line: 6.5,
+          lean: "over",
+          confidence: 7,
+          notes: "Target hog but can be doubled. Slight boom/bust.",
+          ...categorizePlayer(7, "Target hog but can be doubled. Slight boom/bust."),
+          source: "screenshot"
+        },
+        {
+          name: "RB X",
+          statType: "Rushing Yards",
+          line: 59.5,
+          lean: "under",
+          confidence: 6,
+          notes: "Timeshare backfield, game script risk.",
+          ...categorizePlayer(6, "Timeshare backfield, game script risk."),
+          source: "screenshot"
+        },
+        {
+          name: "WR Y",
+          statType: "Receiving Yards",
+          line: 49.5,
+          lean: "over",
+          confidence: 5,
+          notes: "Deep threat, boom/bust, relies on long catches.",
+          ...categorizePlayer(5, "Deep threat, boom/bust, relies on long catches."),
+          source: "screenshot"
+        }
+      ];
+    }
+
+    // --- Manual add / clear ---
+    function addPlayer() {
+      const name = document.getElementById("playerName").value.trim();
+      const statType = document.getElementById("statType").value.trim();
+      const line = document.getElementById("line").value;
+      const lean = document.getElementById("lean").value;
+      const confidence = document.getElementById("confidence").value;
+      const notes = document.getElementById("notes").value;
+
+      if (!name || !statType || !line) {
+        alert("Please fill in player name, stat type, and line.");
+        return;
+      }
+
+      const { tier, variance } = categorizePlayer(confidence, notes);
+
+      players.push({
+        name,
+        statType,
+        line: Number(line),
+        lean,
+        confidence: Number(confidence),
+        notes,
+        tier,
+        variance,
+        source: "manual"
+      });
+
+      document.getElementById("playerName").value = "";
+      document.getElementById("statType").value = "";
+      document.getElementById("line").value = "";
+      document.getElementById("lean").value = "over";
+      document.getElementById("confidence").value = 7;
+      document.getElementById("notes").value = "";
+
+      renderPlayers();
+    }
+
+    function clearPlayers() {
+      if (!confirm("Clear entire player pool?")) return;
+      players = [];
+      renderPlayers();
+      document.getElementById("slipOutput").innerHTML =
+        "<p class='small'>Player pool cleared. Upload a screenshot or add new props to build a ticket.</p>";
+    }
+
+    // --- Render player pool ---
+    function renderPlayers() {
+      const container = document.getElementById("playersList");
+      if (players.length === 0) {
+        container.innerHTML =
+          "<p class='small'>No players added yet. Upload a screenshot or add props manually.</p>";
+        return;
+      }
+
+      container.innerHTML = "";
+      players.forEach((p) => {
+        const div = document.createElement("div");
+        div.className = "player-item";
+
+        const tierLabel = p.tier === "core" ? "Core" : p.tier === "swing" ? "Secondary" : "Pass";
+        const tierClass = p.tier === "core" ? "pill-core" : p.tier === "swing" ? "pill-swing" : "pill-pass";
+        const varLabel = p.variance === "high" ? "High Variance" : "Stable";
+        const varClass = p.variance === "high" ? "pill-highvar" : "pill-stable";
+        const srcLabel = p.source === "screenshot" ? "Screenshot" : "Manual";
+
+        div.innerHTML = `
+          <div class="player-header">
+            <div>
+              <span class="player-name">${p.name}</span>
+              <span class="small"> – ${p.statType} (${p.line}) • ${p.lean.toUpperCase()}</span>
+            </div>
+            <div>
+              <span class="pill ${tierClass}">${tierLabel}</span>
+              <span class="pill ${varClass}">${varLabel}</span>
+              <span class="pill pill-pass">${srcLabel}</span>
+            </div>
+          </div>
+          <div class="small">
+            Conf: ${p.confidence}/10
+            ${p.notes ? `<br>Notes: ${p.notes}` : ""}
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    // --- Build "Sharp" slip (core-first) ---
+    function buildSharpSlip() {
+      buildSlip({ mode: "sharp" });
+    }
+
+    // --- Build "Demon" slip (max risk / variance) ---
+    function buildDemonSlip() {
+      buildSlip({ mode: "demon" });
+    }
+
+    function buildSlip(options) {
+      if (players.length === 0) {
+        alert("Add at least a few player props first.");
+        return;
+      }
+
+      const mode = options.mode || "sharp";
+      const slipTypeEl = document.getElementById("slipType");
+      const numLegsEl = document.getElementById("numLegs");
+
+      let slipType = slipTypeEl.value;
+      let numLegs = Number(numLegsEl.value);
+
+      // Demon mode always tries for max legs + high payout mentality
+      if (mode === "demon") {
+        slipType = "power"; // high payout, high risk
+        numLegs = 6;
+      }
+
+      const bankroll = Number(document.getElementById("bankroll").value || 0);
+      const riskPct = Number(document.getElementById("riskPct").value || 1);
+
+      const core = players.filter(p => p.tier === "core");
+      const swing = players.filter(p => p.tier === "swing");
+      const pass = players.filter(p => p.tier === "pass");
+
+      let slip = [];
+
+      if (mode === "sharp") {
+        if (slipType === "power") {
+          // Power = mostly core
+          slip = core
+            .sort((a, b) => b.confidence - a.confidence)
+            .slice(0, numLegs);
+
+          if (slip.length < numLegs && swing.length > 0) {
+            const needed = numLegs - slip.length;
+            slip = slip.concat(swing.slice(0, needed));
+          }
+        } else {
+          // Flex = core + some swing/high variance
+          slip = core
+            .sort((a, b) => b.confidence - a.confidence)
+            .slice(0, Math.min(numLegs - 1, core.length));
+
+          const remaining = numLegs - slip.length;
+          if (remaining > 0) {
+            const swingSorted = swing.sort((a, b) => {
+              const av = a.variance === "high" ? 1 : 0;
+              const bv = b.variance === "high" ? 1 : 0;
+              if (av !== bv) return bv - av;
+              return b.confidence - a.confidence;
+            });
+            slip = slip.concat(swingSorted.slice(0, remaining));
+          }
+
+          if (slip.length < numLegs && pass.length > 0) {
+            const needed = numLegs - slip.length;
+            slip = slip.concat(pass.slice(0, needed));
+          }
+        }
+      } else if (mode === "demon") {
+        // Demon mode: chase ceiling, not safety
+        // 1) prioritize high-variance swing/pass props
+        const highVar = players
+          .filter(p => p.variance === "high")
+          .sort((a, b) => b.confidence - a.confidence);
+
+        const otherAggressive = players
+          .filter(p => p.variance !== "high")
+          .sort((a, b) => b.confidence - a.confidence);
+
+        slip = highVar.slice(0, numLegs);
+
+        if (slip.length < numLegs) {
+          const needed = numLegs - slip.length;
+          slip = slip.concat(otherAggressive.slice(0, needed));
+        }
+      }
+
+      const slipContainer = document.getElementById("slipOutput");
+      slipContainer.innerHTML = "";
+
+      const header = document.createElement("div");
+      header.className = "small";
+      header.innerHTML = `
+        <strong>${numLegs}-Pick ${
+          mode === "demon"
+            ? "POWER – DEMON MODE 💀"
+            : slipType === "power"
+            ? "Power (Sharp)"
+            : "Flex (Sharp)"
+        }</strong>
+        <span class="badge">${
+          mode === "demon"
+            ? "Max variance / max sweat – use tiny stakes."
+            : "Core edges first, then sprinkle variance."
+        }</span>
+      `;
+      slipContainer.appendChild(header);
+
+      const slipDiv = document.createElement("div");
+      slipDiv.className = "slip";
+
+      if (slip.length === 0) {
+        slipDiv.innerHTML = "<p class='small'>Not enough players in your pool to build this slip.</p>";
+        slipContainer.appendChild(slipDiv);
+        return;
+      }
+
+      slip.forEach((p, i) => {
+        const line = document.createElement("div");
+        line.innerHTML = `
+          <strong>Leg ${i + 1}:</strong> ${p.name} – ${p.statType} ${p.lean.toUpperCase()} ${p.line}
+          <br><span class="small">Conf: ${p.confidence}/10 • Tier: ${p.tier.toUpperCase()} • Var: ${p.variance === "high" ? "High" : "Stable"} • Source: ${p.source}</span>
+          ${p.notes ? `<br><span class="small">Notes: ${p.notes}</span>` : ""}
+          <br><br>
+        `;
+        slipDiv.appendChild(line);
+      });
+
+      slipContainer.appendChild(slipDiv);
+
+      // bankroll guidance
+      const bankOut = document.getElementById("bankrollOutput");
+      if (bankroll > 0 && riskPct > 0) {
+        let stakePct = riskPct;
+        if (mode === "demon") {
+          // Demon mode = recommend even smaller % per slip
+          stakePct = Math.min(riskPct / 2, 0.5); // cap at 0.5%
+        }
+        const unit = bankroll * (stakePct / 100);
+        bankOut.textContent =
+          `Bankroll: $${bankroll.toFixed(2)} • Suggested stake per ${
+            mode === "demon" ? "demon" : "sharp"
+          } slip (~${stakePct.toFixed(2)}%): ~$${unit.toFixed(2)}. Never bet more than you can afford to lose.`;
+      } else {
+        bankOut.textContent = "Optional: set a bankroll to get suggested stake sizes.";
+      }
+    }
+  </script>
+</body>
+</html>
